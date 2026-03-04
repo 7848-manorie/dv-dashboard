@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventory Replenishment Dashboard</title>
+
+  <!-- Google Charts -->
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+
+  <!-- CanvasJS -->
+  <script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
+
+  <script src="data/inventory_data.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Decision Support Dashboard for Inventory Replenishment</h1>
+
+<div class="dashboard">
+  <div class="card" id="stockBarChart"></div>
+  <div class="card" id="categoryPieChart"></div>
+  <div class="card" id="salesLineChart"></div>
+</div>
+
+<script>
+  // ---------------- Google Charts ----------------
+  google.charts.load('current', {packages:['corechart']});
+  google.charts.setOnLoadCallback(drawGoogleCharts);
+
+  function drawGoogleCharts() {
+
+    // Bar Chart: Stock vs Reorder Level
+    let barData = [['Product', 'Current Stock', 'Reorder Level']];
+    inventoryData.forEach(p => {
+      barData.push([p.product, p.stock, p.reorder]);
+    });
+
+    let barChart = new google.visualization.ColumnChart(
+      document.getElementById('stockBarChart')
+    );
+    barChart.draw(google.visualization.arrayToDataTable(barData), {
+      title: 'Stock Level vs Reorder Level'
+    });
+
+    // Pie Chart: Category-wise Inventory
+    let categoryCount = {};
+    inventoryData.forEach(p => {
+      categoryCount[p.category] = (categoryCount[p.category] || 0) + p.stock;
+    });
+
+    let pieData = [['Category', 'Stock']];
+    for (let key in categoryCount) {
+      pieData.push([key, categoryCount[key]]);
+    }
+
+    let pieChart = new google.visualization.PieChart(
+      document.getElementById('categoryPieChart')
+    );
+    pieChart.draw(google.visualization.arrayToDataTable(pieData), {
+      title: 'Category-wise Inventory Distribution'
+    });
+  }
+
+  // ---------------- CanvasJS ----------------
+  let lineData = inventoryData[0].sales.map((value, index) => {
+    return { x: index + 1, y: value };
+  });
+
+  let salesChart = new CanvasJS.Chart("salesLineChart", {
+    animationEnabled: true,
+    title: {
+      text: "Sales Demand Trend (Product A)"
+    },
+    axisX: {
+      title: "Month"
+    },
+    axisY: {
+      title: "Sales Quantity"
+    },
+    data: [{
+      type: "line",
+      dataPoints: lineData
+    }]
+  });
+
+  salesChart.render();
+</script>
+
+</body>
+</html>
