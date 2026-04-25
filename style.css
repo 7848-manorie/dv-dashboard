@@ -20,7 +20,7 @@ body {
     --accent2: #3b82f6;
     --accent3: #f59e0b;
     --text: #e2e8f0;
-    --muted: #94a3b8;
+    --muted: #afbccf;
     --border: #1e3a52;
 }
 
@@ -137,10 +137,11 @@ select.cat-select {
 }
 
 .kpi .lbl {
-    font-size: 9px;
+    font-size: 14px;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: .6px
+    letter-spacing: .6px;
+    font-weight: 700;
 }
 
 .kpi .val {
